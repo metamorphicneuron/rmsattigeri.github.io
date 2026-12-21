@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Raghottam M. Sattigeri · Theoretical Condensed Matter Physics</title>
+<meta name="description" content="Raghottam M. Sattigeri, Research Assistant in Theoretical Physics at the University of Duisburg-Essen. First-principles studies of topology, altermagnetism and electron-phonon phenomena.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%237c3aed'/%3E%3Cg fill='none' stroke='white' stroke-width='3.5' stroke-linejoin='round'%3E%3Cellipse cx='32' cy='15' rx='14' ry='4'/%3E%3Cpath d='M18 15 32 32 46 15M18 49 32 32 46 49'/%3E%3Cellipse cx='32' cy='49' rx='14' ry='4'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #faf8ff; --surface: rgba(255,255,255,.75); --text: #1b1530; --muted: #6a6385; --line: #e6e0f5;
+    --accent: #7c3aed; --accent-soft: #efe7ff; --illus: #c9bde8; --on-accent: #fff;
+    --head: "Space Grotesk", system-ui, sans-serif; --body: "Inter", system-ui, sans-serif; --label: "Inter", system-ui, sans-serif;
+    --head-weight: 700; --radius: 20px; --pill: 999px; --border: 1px; --glow: none;
+  }
+
+  /* =========================================================
+     Layout
+     ========================================================= */
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 72px; -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: clamp(16px, 1.143vw, 19.5px)/1.65 var(--body); -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  body {
+    background:
+      radial-gradient(40rem 28rem at 95% -5%, #e9d5ff 0%, transparent 60%),
+      radial-gradient(34rem 26rem at 60% 0%, #cffafe 0%, transparent 60%),
+      var(--bg) fixed;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  sub, sup { line-height: 0; }
+  /* Paragraphs run flush with both margins wherever the column is wide enough for even spacing;
+     on narrow screens justified text gets large gaps between words, so it is left-aligned there */
+  .lede, .brief p, .card p, .tools p { -webkit-hyphens: auto; hyphens: auto; hyphenate-limit-chars: 7 3 3; }
+  @media (min-width: 561px) { .brief p { text-align: justify; text-justify: inter-word; } }
+  @media (min-width: 901px) { .lede, .card p, .tools p { text-align: justify; text-justify: inter-word; } }
+  a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .wrap { max-width: clamp(1360px, 82vw, 1680px); margin: 0 auto; padding: 0 clamp(18px, 5vw, 72px); position: relative; }
+  main, nav, footer { position: relative; z-index: 1; }
+
+  /* Nav, with a menu button on small screens */
+  nav {
+    position: sticky; top: 0; z-index: 10;
+    background: color-mix(in srgb, var(--bg) 85%, transparent);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    border-bottom: var(--border) solid var(--line);
+  }
+  nav .wrap { display: flex; align-items: center; justify-content: flex-end; height: clamp(56px, 4vw, 66px); }
+  nav ul { display: flex; gap: 24px; list-style: none; margin: 0; padding: 0; font-size: clamp(14px, 1.000vw, 17.1px); font-family: var(--label); }
+  nav ul a { color: var(--muted); }
+  nav ul a:hover { color: var(--text); text-decoration: none; }
+  .menu-btn {
+    display: none; width: 44px; height: 44px; margin-right: -10px; border: 0; background: none; color: var(--text); cursor: pointer;
+  }
+  .menu-btn svg { width: 22px; height: 22px; }
+  @media (max-width: 720px) {
+    .menu-btn { display: grid; place-items: center; }
+    nav ul {
+      display: none; position: absolute; top: 56px; left: 0; right: 0; flex-direction: column; gap: 0;
+      background: var(--bg); border-bottom: var(--border) solid var(--line); padding: 6px clamp(18px, 4vw, 32px) 12px;
+    }
+    nav.open ul { display: flex; }
+    nav ul a { display: block; padding: 12px 0; font-size: clamp(16px, 1.143vw, 19.5px); color: var(--text); }
+  }
+
+  /* Hero */
+  header.hero { overflow: hidden; padding: clamp(40px, 8vw, 80px) 0 clamp(36px, 6vw, 56px); }
+  .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) clamp(240px, 28vw, 470px); gap: clamp(24px, 4vw, 48px); align-items: center; }
+  .hero-art svg { width: 100%; height: auto; display: block; color: var(--illus); overflow: visible; }
+  .hero-art .acc, .art .acc { color: var(--accent); filter: var(--glow); }
+  @media (max-width: 720px) {
+    .hero-grid { grid-template-columns: 1fr; }
+    .hero-art { position: absolute; right: -60px; top: -40px; width: min(300px, 70vw); opacity: .22; z-index: -1; }
+  }
+  .eyebrow { font-family: var(--label); font-size: clamp(12.5px, 0.893vw, 15.2px); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+  .hero h1 { font-family: var(--head); font-weight: var(--head-weight); font-size: clamp(34px, 6vw, 56px); line-height: 1.08; margin: 12px 0 16px; letter-spacing: -.015em; overflow-wrap: break-word; }
+  .hero h1 {
+    background: linear-gradient(90deg, #1b1530 0%, #7c3aed 70%, #06b6d4 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .lede { font-size: clamp(17px, 2.2vw, 19px); color: var(--muted); margin: 0 0 28px; }
+  .lede strong { color: var(--text); font-weight: 500; }
+  .links { display: flex; flex-wrap: wrap; gap: 10px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 8px 14px; border-radius: var(--pill, 999px);
+    border: var(--border) solid var(--line); background: var(--surface); color: var(--text);
+    font: 500 clamp(14px, 1.000vw, 17.1px) var(--label); white-space: nowrap;
+  }
+  .btn svg { width: 15px; height: 15px; flex: none; }
+  .btn:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .btn.primary:hover { color: var(--on-accent); opacity: .9; }
+
+  /* Sections */
+  section { padding: clamp(40px, 7vw, 60px) 0; border-top: var(--border) solid var(--line); }
+  h2 { font-family: var(--head); font-weight: var(--head-weight); font-size: clamp(24px, 3.5vw, 28px); margin: 0 0 24px; letter-spacing: -.01em; }
+  h3 { font-size: clamp(16px, 1.143vw, 19.5px); font-weight: 600; margin: 0; }
+  .muted { color: var(--muted); }
+
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tag { padding: 5px 12px; border-radius: var(--pill, 999px); background: var(--accent-soft); color: var(--accent); font: 500 clamp(13.5px, 0.964vw, 16.5px) var(--label); }
+
+  /* Research narrative and figures */
+  .brief { margin-bottom: 36px; }
+  @media (min-width: 1000px) {
+    .brief { columns: 2; column-gap: clamp(40px, 3.5vw, 64px); }
+    .brief .brief-lead { column-span: all; margin-bottom: 20px; }
+    .brief p { break-inside: avoid-column; }
+  }
+  .brief p { margin: 0 0 16px; color: var(--muted); }
+  .brief p em { color: var(--text); }
+  .brief .brief-lead { font-size: clamp(18px, 2.3vw, 21px); line-height: 1.55; color: var(--text); }
+  .figures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 32px; }
+  @media (max-width: 900px) { .figures { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 380px) { .figures { grid-template-columns: 1fr; } }
+  .fig {
+    margin: 0; background: var(--surface); border: var(--border) solid var(--line); border-radius: var(--radius);
+    padding: 14px 14px 16px; display: flex; flex-direction: column;
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); box-shadow: 0 10px 30px -18px rgba(124,58,237,.4);
+  }
+  .fig svg.art { width: 100%; height: auto; aspect-ratio: 1; color: var(--illus); overflow: visible; padding: 6px 10px 14px; }
+  .fig figcaption b { display: block; font-family: var(--head); font-weight: var(--head-weight); font-size: clamp(16px, 1.143vw, 19.5px); color: var(--text); }
+  .fig figcaption span { display: block; color: var(--muted); font-size: clamp(13.5px, 0.964vw, 16.5px); line-height: 1.45; margin-top: 2px; }
+  @media (max-width: 560px) {
+    .figures { gap: 10px; }
+    .fig { padding: 10px 10px 12px; }
+    .fig svg.art { padding: 2px 4px 8px; }
+    .fig figcaption b { font-size: clamp(14px, 1.000vw, 17.1px); line-height: 1.3; hyphens: manual; }
+    .fig figcaption span { font-size: clamp(12.5px, 0.893vw, 15.2px); }
+  }
+
+  .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  @media (max-width: 760px) { .cards { grid-template-columns: 1fr; } }
+  .card { background: var(--surface); border: var(--border) solid var(--line); border-radius: var(--radius); padding: clamp(18px, 3vw, 22px); }
+  .card { -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); box-shadow: 0 10px 30px -18px rgba(124,58,237,.4); }
+  .card .kicker { font: 600 clamp(12px, 0.857vw, 14.6px) var(--label); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+  .card h3 { font-family: var(--head); font-weight: var(--head-weight); font-size: clamp(19px, 1.357vw, 23.2px); margin-bottom: 8px; }
+  .card p { margin: 0; color: var(--muted); font-size: clamp(15px, 1.071vw, 18.3px); }
+  .card p em { color: var(--text); }
+  .card .more { display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; font: 500 clamp(14px, 1.000vw, 17.1px) var(--label); }
+
+  .timeline { list-style: none; margin: 0; padding: 0; }
+  .timeline li { display: grid; grid-template-columns: clamp(140px, 10vw, 175px) minmax(0, 1fr); gap: 20px; padding: 14px 0; border-bottom: 1px dashed var(--line); }
+  .timeline li:last-child { border-bottom: 0; }
+  .timeline .when { color: var(--muted); font: clamp(14px, 1.000vw, 17.1px) var(--label); font-variant-numeric: tabular-nums; padding-top: 1px; }
+  .timeline .where { color: var(--muted); font-size: clamp(15px, 1.071vw, 18.3px); }
+  .timeline .honor { color: var(--accent); font-weight: 500; font-size: clamp(14px, 1.000vw, 17.1px); margin-top: 2px; }
+  @media (max-width: 560px) { .timeline li { grid-template-columns: 1fr; gap: 2px; } }
+
+  .two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; margin-top: 40px; }
+  @media (max-width: 860px) { .two-col { grid-template-columns: 1fr; } }
+  .two-col h2 { font-size: clamp(22px, 1.571vw, 26.8px); }
+  .tools p { margin: 0 0 12px; }
+
+  /* Publications */
+  .pub-tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .filters { display: flex; gap: 6px; flex-wrap: wrap; }
+  .filters button {
+    font: 500 clamp(13px, 0.929vw, 15.9px) var(--label); min-height: 36px; padding: 6px 12px; border-radius: var(--pill, 999px); cursor: pointer;
+    border: var(--border) solid var(--line); background: var(--surface); color: var(--muted);
+  }
+  .filters button[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
+  .note { font: clamp(13px, 0.929vw, 15.9px) var(--label); color: var(--muted); }
+  .year { font-family: var(--head); font-size: clamp(18px, 1.286vw, 22.0px); font-weight: var(--head-weight); color: var(--accent); margin: 28px 0 6px; }
+  ol.pubs { list-style: none; margin: 0; padding: 0; }
+  ol.pubs li { padding: 10px 0 10px 16px; border-left: 2px solid var(--line); margin-bottom: 4px; font-size: clamp(15px, 1.071vw, 18.3px); overflow-wrap: anywhere; }
+  ol.pubs li:hover { border-left-color: var(--accent); }
+  ol.pubs .title { display: block; font-weight: 500; color: var(--text); }
+  ol.pubs a.title:hover { color: var(--accent); }
+  ol.pubs .authors { color: var(--muted); }
+  ol.pubs .authors b { color: var(--text); font-weight: 600; }
+  ol.pubs .venue { font-style: italic; }
+  ol.pubs .badge { display: inline-block; margin-left: 6px; padding: 1px 8px; font: 600 clamp(11.5px, 0.821vw, 14.0px) var(--label); border-radius: var(--pill, 999px); background: var(--accent-soft); color: var(--accent); vertical-align: 1px; white-space: nowrap; }
+  .hidden { display: none !important; }
+
+  footer { border-top: var(--border) solid var(--line); padding: 40px 0 calc(48px + env(safe-area-inset-bottom)); color: var(--muted); font-size: clamp(14px, 1.000vw, 17.1px); }
+  footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+
+  /* Large screens: headings, lead text and spacing grow together with the body text */
+  @media (min-width: 1400px) {
+    .hero h1 { font-size: clamp(56px, 4vw, 68px); }
+    .lede { font-size: clamp(19px, 1.357vw, 23px); }
+    .brief .brief-lead { font-size: clamp(21px, 1.5vw, 26px); }
+    h2 { font-size: clamp(28px, 2vw, 34px); }
+    section { padding: clamp(60px, 4.3vw, 80px) 0; }
+  }
+</style>
+</head>
+<body>
+
+<nav id="nav">
+  <div class="wrap">
+    <button class="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav-links">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <ul id="nav-links">
+      <li><a href="#research">Research</a></li>
+      <li><a href="#experience">Experience</a></li>
+      <li><a href="#publications">Publications</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main>
+<header class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="eyebrow">Theoretical condensed matter physics</div>
+      <h1>Raghottam M. Sattigeri</h1>
+      <p class="lede">
+        Research Assistant in Theoretical Physics at the <strong>University of Duisburg-Essen</strong>.
+        I use first-principles methods to study band topology, altermagnetism, and
+        electron-phonon driven phenomena in quantum materials.
+      </p>
+      <div class="links">
+        <a class="btn" href="https://orcid.org/0000-0002-6697-1876" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#a6ce39"/><path fill="#fff" d="M8 7.2a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8Zm-.7 3h1.4v7.3H7.3v-7.3Zm3.2 0h3.3c3.2 0 4.6 2.3 4.6 3.7 0 1.9-1.5 3.6-4.6 3.6h-3.3v-7.3Zm1.4 6.1h1.8c2.6 0 3.2-2 3.2-2.4 0-1.2-.8-2.4-3.2-2.4h-1.8v4.8Z"/></svg>ORCID</a>
+        <a class="btn" href="https://scholar.google.co.in/citations?user=EtSbaYcAAAAJ&amp;hl=en" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 1 9.5l4 2.4V17c0 2 3.1 4 7 4s7-2 7-4v-5.1l2-1.2V16h2V9.5L12 3Zm0 2.3 7.3 4.2L12 13.7 4.7 9.5 12 5.3Z"/></svg>Google Scholar</a>
+        <a class="btn" href="https://www.webofscience.com/wos/author/record/HDO-4165-2022" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z"/></svg>Web of Science</a>
+        <a class="btn" href="https://github.com/metamorphicneuron" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A11.5 11.5 0 0 0 12 .5Z"/></svg>GitHub</a>
+      </div>
+    </div>
+    <div class="hero-art" aria-hidden="true"><svg id="art" viewBox="0 0 400 400"></svg></div>
+  </div>
+</header>
+
+<section id="research">
+  <div class="wrap">
+    <h2>Research</h2>
+    <div class="brief">
+      <p class="brief-lead">
+        I am drawn to quantum materials because their most interesting properties come from symmetry, spin and
+        topology rather than from chemistry alone. My aim is to understand <em>why</em> a material behaves the way
+        it does, and to make predictions specific enough to be tested in the lab.
+      </p>
+      <p>
+        Using density functional theory together with Wannier models, electron-phonon and many-body methods, I study
+        topological insulators &amp; semimetals and the
+        Fermi arcs &amp; surface states they host;
+        altermagnetism, where spin-orbit coupling and crystal symmetry
+        shape spin-split bands and spin textures; and electron-phonon coupling, which drives
+        charge-density waves and superconductivity. Beyond equilibrium, I study out-of-equilibrium dynamics under
+        photoexcitation, using constrained density functional perturbation theory (cDFPT) to describe how
+        photoexcited carriers reshape the phonons and electronic order of a material.
+      </p>
+      <p>
+        I enjoy working closely with experimentalists. Often a project starts from a measurement, such as a puzzling
+        transport curve or a spectroscopic signature, and my part is to build the first-principles picture that explains
+        it. Other times it runs the other way: I propose a candidate material and the signatures to look for. This has
+        led to joint work on magnetotransport in EuIn<sub>2</sub>As<sub>2</sub>, charge ordering in
+        ZrTe<sub>3</sub>, and gas sensing in MoS<sub>2</sub>/SnO<sub>2</sub>.
+        The most rewarding outcome so far: honeycomb tellurene, which I predicted to be a 2D topological insulator,
+        was later made in the lab by an independent experimental group.
+      </p>
+    </div>
+
+    <div class="figures">
+      <figure class="fig"><svg class="art" id="fig-dirac" viewBox="0 0 400 400" aria-hidden="true"></svg>
+        <figcaption><b>Topology</b><span>Dirac cones, band inversion and protected surface states</span></figcaption></figure>
+      <figure class="fig"><svg class="art" id="fig-spin" viewBox="0 0 400 400" aria-hidden="true"></svg>
+        <figcaption><b>Altermagnetism</b><span>Spin-split bands and persistent spin textures</span></figcaption></figure>
+      <figure class="fig"><svg class="art" id="fig-eph" viewBox="0 0 400 400" aria-hidden="true"></svg>
+        <figcaption><b>Electron-phonon coupling &amp; superconductivity</b><span>Phonon softening, charge-density waves and the Eliashberg function α<sup>2</sup>F(ω)</span></figcaption></figure>
+      <figure class="fig"><svg class="art" id="fig-neq" viewBox="0 0 400 400" aria-hidden="true"></svg>
+        <figcaption><b>Out-of-equilibrium dynamics</b><span>Photoexcited carriers and coherent phonons from constrained DFPT (cDFPT)</span></figcaption></figure>
+    </div>
+
+    <div class="cards">
+      <div class="card">
+        <div class="kicker">Highlight · 2024</div>
+        <h3>A prediction confirmed by experiment</h3>
+        <p>During my PhD I predicted that honeycomb tellurene is a large-gap 2D topological insulator
+          (<em>J. Phys.: Condens. Matter</em> 34, 08LT01, 2021). J. Liu et al. later made it in the lab and compared their
+          observations with my predictions (<em>Nano Letters</em> 24, 9296, 2024).</p>
+      </div>
+      <div class="card">
+        <div class="kicker">Code · 2024–2026</div>
+        <h3>electronic-susceptibility</h3>
+        <p>A Fortran post-processing code for <em>Quantum ESPRESSO</em> that computes the real and imaginary
+          parts of the electronic susceptibility of bulk and low-dimensional materials, with <em>k</em>-space resolution,
+          and finds the wave vector of the electronic instability in <em>q</em>-space.</p>
+        <a class="more" href="https://github.com/metamorphicneuron/electronic-susceptibility" target="_blank" rel="noopener">View on GitHub →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="experience">
+  <div class="wrap">
+    <h2>Experience</h2>
+    <ul class="timeline">
+      <li><span class="when">2026 – present</span><div><h3>Research Assistant, Theoretical Physics</h3><div class="where">University of Duisburg-Essen, Germany</div></div></li>
+      <li><span class="when">2025 – 2026</span><div><h3>Postdoctoral Fellow</h3><div class="where">UPhOS at ULTRAS Laboratory, Politecnico di Milano, Italy</div></div></li>
+      <li><span class="when">2024 – 2025</span><div><h3>Postdoctoral Fellow</h3><div class="where">Milan Lab for Materials Simulation, University of Milan, Italy</div></div></li>
+      <li><span class="when">2022 – 2024</span><div><h3>Adiunkt (assistant-professor level) &amp; Asystent</h3><div class="where">International Research Centre MagTop, Institute of Physics, Polish Academy of Sciences, Warsaw</div></div></li>
+      <li><span class="when">2020 – 2022</span><div><h3>Junior Research Fellow</h3><div class="where">Department of Physics, MSU Baroda, India (funded by UGC-DAE-CSR Indore)</div></div></li>
+    </ul>
+
+    <div class="two-col">
+      <div>
+        <h2>Education</h2>
+        <ul class="timeline">
+          <li><span class="when">2019 – 2022</span><div><h3>PhD in Physics</h3><div class="where">The Maharaja Sayajirao University of Baroda</div></div></li>
+          <li><span class="when">2017</span><div><h3>MSc in Physics (Nuclear Physics)</h3><div class="where">The Maharaja Sayajirao University of Baroda</div><div class="honor">First class with distinction</div></div></li>
+          <li><span class="when">2015</span><div><h3>BSc (Hons) in Physics</h3><div class="where">The Maharaja Sayajirao University of Baroda</div><div class="honor">First class with distinction · Gold medalist</div></div></li>
+        </ul>
+      </div>
+      <div class="tools">
+        <h2>Methods &amp; tools</h2>
+        <p><b>Simulation:</b> <span class="muted">Quantum ESPRESSO, VASP, EPW, phonopy, Yambo, Wannier90, WannierTools, SIESTA</span></p>
+        <p><b>Data &amp; ML:</b> <span class="muted">Graph neural networks (CGCNN), AiiDA provenance</span></p>
+        <p><b>Programming:</b> <span class="muted">Fortran 90/95, Python, Linux, Slurm/HPC, Git</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="publications">
+  <div class="wrap">
+    <h2>Publications</h2>
+    <div class="pub-tools">
+      <div class="filters" role="group" aria-label="Filter publications">
+        <button type="button" data-filter="all" aria-pressed="true">All (<span id="pub-count-btn">24</span>)</button>
+        <button type="button" data-filter="lead" aria-pressed="false">First or corresponding author</button>
+      </div>
+      <span class="note"># equal contribution · * corresponding author</span>
+    </div>
+
+<!-- PUBLICATIONS:START  Saved list. New papers on your ORCID record are added automatically when the page opens
+     (settings: search for "PUBLICATION SETTINGS" near the end of this file). You can also edit this list by hand. -->
+    <div class="year">2026</div>
+    <ol class="pubs">
+      <li data-lead><a class="title" href="https://doi.org/10.1021/acsnano.6c10842">Origin of charge ordering in quasi-one-dimensional ZrTe<sub>3</sub></a><span class="authors">N. Mignani, <b>R. M. Sattigeri#</b>, O. Dogadov, et al.</span> · <span class="venue">ACS Nano</span></li>
+    </ol>
+    <div class="year">2025</div>
+    <ol class="pubs">
+      <li data-lead><a class="title" href="https://doi.org/10.1063/5.0285433">Dirac edge states as signature of two-dimensional altermagnetic topological crystalline phase</a><span class="authors"><b>R. M. Sattigeri*</b>, X. Gong, A. Fakhredine, C. Autieri, G. Cuono</span> · <span class="venue">Appl. Phys. Lett.</span> 127, 243103</li>
+      <li><a class="title" href="https://doi.org/10.1038/s44306-025-00109-9">Persistent spin textures, altermagnetism and charge-to-spin conversion in metallic chiral crystals TM<sub>3</sub>X<sub>6</sub></a><span class="authors">K. Tenzin, B. Kilic, <b>R. M. Sattigeri</b>, et al.</span> · <span class="venue">npj Spintronics</span> 3, 46</li>
+      <li><a class="title" href="https://doi.org/10.1103/6yv6-kf97">Nature of field-induced transitions and hysteretic magnetoresistance in the noncollinear antiferromagnet EuIn<sub>2</sub>As<sub>2</sub></a><span class="authors">K. Singh, J. Skolimowski, G. Cuono, <b>R. M. Sattigeri</b>, et al.</span> · <span class="venue">Phys. Rev. B</span> 112, 134440</li>
+      <li><a class="title" href="https://doi.org/10.1103/physrevb.111.054442">Staggered Dzyaloshinskii-Moriya interaction inducing weak ferromagnetism in centrosymmetric altermagnets and weak ferrimagnetism in noncentrosymmetric altermagnets</a><span class="authors">C. Autieri, <b>R. M. Sattigeri</b>, G. Cuono, A. Fakhredine</span> · <span class="venue">Phys. Rev. B</span> 111, 054442</li>
+    </ol>
+    <div class="year">2024</div>
+    <ol class="pubs">
+      <li data-lead><a class="title" href="https://doi.org/10.1103/physrevb.109.075119">Dirac surface states, multiorbital dimerization, and superconductivity in Nb- and Ta-based A15 compounds</a><span class="authors"><b>R. M. Sattigeri*</b>, G. Cuono, G. Hussain, et al.</span> · <span class="venue">Phys. Rev. B</span> 109, 075119</li>
+    </ol>
+    <div class="year">2023</div>
+    <ol class="pubs">
+      <li><a class="title" href="https://doi.org/10.1088/1361-648x/ad0675">Non-trivial topological phases in transition metal rich half-Heusler oxides</a><span class="authors">B. R. Dhori, <b>R. M. Sattigeri</b>, P. K. Jha</span> · <span class="venue">J. Phys.: Condens. Matter</span> 36, 055702</li>
+      <li><a class="title" href="https://doi.org/10.1016/j.jmmm.2023.171163">Orbital-selective altermagnetism and correlation-enhanced spin-splitting in strongly-correlated transition metal oxides</a><span class="authors">G. Cuono, <b>R. M. Sattigeri</b>, J. Skolimowski, C. Autieri</span> · <span class="venue">J. Magn. Magn. Mater.</span> 586, 171163</li>
+      <li><a class="title" href="https://doi.org/10.1103/physrevb.108.115138">Interplay between altermagnetism and nonsymmorphic symmetries generating large anomalous Hall conductivity by semi-Dirac points induced anticrossings</a><span class="authors">A. Fakhredine, <b>R. M. Sattigeri</b>, G. Cuono, C. Autieri</span> · <span class="venue">Phys. Rev. B</span> 108, 115138</li>
+      <li><a class="title" href="https://doi.org/10.1103/physrevb.108.075150"><i>Ab initio</i> overestimation of the topological region in Eu-based compounds</a><span class="authors">G. Cuono, <b>R. M. Sattigeri</b>, C. Autieri, T. Dietl</span> · <span class="venue">Phys. Rev. B</span> 108, 075150</li>
+      <li><a class="title" href="https://doi.org/10.3390/ma16041649">Correlation-Driven Topological Transition in Janus Two-Dimensional Vanadates</a><span class="authors">G. Hussain, A. Fakhredine, R. Islam, <b>R. M. Sattigeri</b>, C. Autieri, G. Cuono</span> · <span class="venue">Materials</span> 16, 1649</li>
+      <li data-lead><a class="title" href="https://doi.org/10.1039/d3nr03681b">Altermagnetic surface states: towards the observation and utilization of altermagnetism in thin films, interfaces and topological materials</a><span class="authors"><b>R. M. Sattigeri*</b>, G. Cuono, C. Autieri</span> · <span class="venue">Nanoscale</span> 15, 16998</li>
+    </ol>
+    <div class="year">2022</div>
+    <ol class="pubs">
+      <li data-lead><a class="title" href="https://doi.org/10.1063/5.0101372">Two dimensional LiMgAs: A topological quantum catalyst for hydrogen evolution reaction</a><span class="authors"><b>R. M. Sattigeri</b>, P. K. Jha, P. Śpiewak, K. J. Kurzydłowski</span> · <span class="venue">Appl. Phys. Lett.</span> 121, 123101</li>
+      <li data-lead><a class="title" href="https://doi.org/10.1002/pssr.202100657">Investigation of Topological and Catalytic Properties of Gold Iodide Monolayer: A Density Functional Theory Study</a><span class="authors"><b>R. M. Sattigeri</b>, B. R. Dhori, N. N. Som, P. K. Jha, D. Kurzydłowski</span> · <span class="venue">Phys. Status Solidi RRL</span> 16, 2100657<span class="badge">cover</span></li>
+      <li><a class="title" href="https://doi.org/10.1039/d1ma01230d">A first-principles investigation of pressure induced topological phase transitions in half-Heusler AgSrBi</a><span class="authors">B. R. Dhori, <b>R. M. Sattigeri</b>, P. K. Jha, D. Kurzydlowski, B. Chakraborty</span> · <span class="venue">Mater. Adv.</span> 3, 3938</li>
+    </ol>
+    <div class="year">2021</div>
+    <ol class="pubs">
+      <li data-lead><a class="title" href="https://doi.org/10.1088/1361-648x/ac3a47">Functionalized tellurene; a candidate large-gap 2D topological insulator</a><span class="authors"><b>R. M. Sattigeri</b>, P. K. Jha</span> · <span class="venue">J. Phys.: Condens. Matter</span> 34, 08LT01<span class="badge">confirmed experimentally</span></li>
+      <li><a class="title" href="https://doi.org/10.1021/acsomega.1c00805">Superior Room-Temperature Ammonia Sensing Using a Hydrothermally Synthesized MoS<sub>2</sub>/SnO<sub>2</sub> Composite</a><span class="authors">S. Singh, <b>R. M. Sattigeri</b>, S. Kumar, P. K. Jha, S. Sharma</span> · <span class="venue">ACS Omega</span> 6, 11602</li>
+      <li data-lead><a class="title" href="https://doi.org/10.1038/s41598-021-85806-1">Dimensional engineering of a topological insulating phase in Half-Heusler LiMgAs</a><span class="authors"><b>R. M. Sattigeri</b>, P. K. Jha</span> · <span class="venue">Sci. Rep.</span> 11, 6432</li>
+      <li data-lead><a class="title" href="https://doi.org/10.1088/1361-648x/abdce8">Emergence of −<i>s</i>, −<i>p</i>–<i>d</i> band inversion in zincblende gold iodide topological insulator and its thermoelectric properties</a><span class="authors"><b>R. M. Sattigeri</b>, T. K. Gajaria, P. K. Jha, P. Śpiewak, K. J. Kurzydłowski</span> · <span class="venue">J. Phys.: Condens. Matter</span> 33, 155402</li>
+      <li><span class="title">Strain driven electronic topological transition in half-Heusler LiCdAs: a cubic symmetry breaking approach</span><span class="authors">B. R. Dhori, <b>R. M. Sattigeri</b>, et al.</span> · <span class="venue">Proc. 65th DAE Solid State Physics Symposium</span> 55, 849</li>
+      <li data-lead><span class="title">Topological insulating phase in two-dimensional selenene sulphide: a DFT study</span><span class="authors"><b>R. M. Sattigeri</b>, et al.</span> · <span class="venue">Proc. 65th DAE Solid State Physics Symposium</span> 55, 849</li>
+    </ol>
+    <div class="year">2020</div>
+    <ol class="pubs">
+      <li data-lead><a class="title" href="https://doi.org/10.3389/fncom.2020.00021">Action Potential: A Vortex Phenomena; Driving Membrane Oscillations</a><span class="authors"><b>R. M. Sattigeri</b></span> · <span class="venue">Front. Comput. Neurosci.</span> 14, 21</li>
+      <li data-lead><a class="title" href="https://doi.org/10.1063/5.0017224">A first-principles investigation of topological phase transition in half-Heusler LiMgSb driven by volume expansive pressure</a><span class="authors"><b>R. M. Sattigeri</b>, S. B. Pillai, P. K. Jha</span> · <span class="venue">AIP Conf. Proc.</span> 2265, 030020</li>
+      <li data-lead><a class="title" href="https://doi.org/10.1039/c9cp06155j">Volume expansive pressure (VEP) driven non-trivial topological phase transition in LiMgBi</a><span class="authors"><b>R. M. Sattigeri</b>, S. B. Pillai, P. K. Jha, B. Chakraborty</span> · <span class="venue">Phys. Chem. Chem. Phys.</span> 22, 4602</li>
+    </ol>
+<!-- PUBLICATIONS:END -->
+  </div>
+</section>
+
+<section id="contact">
+  <div class="wrap">
+    <h2>Contact</h2>
+    <p style="margin:0 0 6px;">Theoretical Physics, University of Duisburg-Essen, Duisburg, Germany</p>
+    <p style="margin:0;"><a href="mailto:raghottam.sattigeri@uni-due.de">raghottam.sattigeri@uni-due.de</a></p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Raghottam M. Sattigeri</span>
+    <a href="#top">Back to top ↑</a>
+  </div>
+</footer>
+
+<script>
+/* ---------- Mobile menu ---------- */
+const nav = document.getElementById('nav'), menuBtn = nav.querySelector('.menu-btn');
+menuBtn.addEventListener('click', () => {
+  const open = nav.classList.toggle('open');
+  menuBtn.setAttribute('aria-expanded', open);
+});
+nav.querySelectorAll('ul a').forEach(a => a.addEventListener('click', () => {
+  nav.classList.remove('open'); menuBtn.setAttribute('aria-expanded', false);
+}));
+
+/* ---------- Publication filter ---------- */
+const filterButtons = document.querySelectorAll('.filters button');
+filterButtons.forEach(btn => btn.addEventListener('click', () => {
+  filterButtons.forEach(b => b.setAttribute('aria-pressed', b === btn));
+  const leadOnly = btn.dataset.filter === 'lead';
+  document.querySelectorAll('ol.pubs li').forEach(li =>
+    li.classList.toggle('hidden', leadOnly && !li.hasAttribute('data-lead')));
+  document.querySelectorAll('ol.pubs').forEach(ol => {
+    const anyVisible = [...ol.children].some(li => !li.classList.contains('hidden'));
+    ol.previousElementSibling.classList.toggle('hidden', !anyVisible);
+  });
+}));
+
+/* ---------- Research illustrations (drawn as SVG) ---------- */
+const f = n => n.toFixed(1);
+const poly = (fn, a, b, step) => { let d = ''; for (let t = a; t <= b + 1e-9; t += step) { const [x, y] = fn(t); d += (d ? 'L' : 'M') + f(x) + ' ' + f(y); } return d; };
+
+const labelG = (size, italic) => `<g fill="var(--muted)" font-family="${italic ? 'var(--head)' : 'var(--label)'}" ${italic ? 'font-style="italic"' : ''} font-size="${size}" text-anchor="middle">`;
+
+// Phonon dispersion with a Kohn anomaly (electron-phonon coupling softening a branch)
+function phonons(x0, x1, y0, y1) {
+  const xX = x0 + (x1 - x0) * .38, xM = x0 + (x1 - x0) * .62;
+  const H = y1 - y0;
+  const ac = (k, amp, kohn) => poly(x => {
+    const t = (x - x0) / (x1 - x0);
+    let v = amp * Math.sin(Math.PI * Math.min(t / .62, 1) * .5 + (t > .62 ? 0 : 0));
+    if (t > .62) v = amp * (1 - (t - .62) / .38) + amp * .15 * Math.sin((t - .62) / .38 * Math.PI);
+    if (kohn) v -= kohn * Math.exp(-(((x - xX) / 16) ** 2));
+    return [x, y1 - v * H];
+  }, x0, x1, 2);
+  const opt = (base, amp, ph) => poly(x => [x, y1 - (base + amp * Math.cos((x - x0) / (x1 - x0) * 2 * Math.PI + ph)) * H], x0, x1, 2);
+  let g = `<g fill="none" stroke="currentColor" stroke-width="1.3">
+    <path d="${ac(0, .34)}"/><path d="${ac(0, .42)}"/>
+    <path d="${opt(.72, .05, 0)}"/><path d="${opt(.8, .04, 1.4)}"/><path d="${opt(.9, .03, 2.2)}"/></g>`;
+  g += `<path class="acc" d="${ac(0, .58, .2)}" fill="none" stroke="currentColor" stroke-width="2.4"/>`;
+  g += `<circle class="acc" cx="${f(xX)}" cy="${f(y1 - (.58 * Math.sin(Math.PI * (.38 / .62) * .5) - .2) * H)}" r="16" fill="none" stroke="currentColor" stroke-dasharray="3 3"/>`;
+  g += `<g fill="none" stroke="currentColor" stroke-width="1" opacity=".7"><path d="M${x0} ${y0}V${y1}H${x1}V${y0}"/>${[xX, xM].map(x => `<path d="M${f(x)} ${y0}V${y1}"/>`).join('')}</g>`;
+  g += labelG(15) + [['Γ', x0], ['X', xX], ['M', xM], ['Γ', x1]].map(([t, x]) => `<text x="${f(x)}" y="${y1 + 22}">${t}</text>`).join('') +
+    `<text x="${x0 - 16}" y="${y0 + 12}" font-family="var(--head)" font-style="italic" font-size="18">ω</text></g>`;
+  return g;
+}
+
+// Phonon dispersion (left) and Eliashberg spectral function α²F(ω) with the cumulative coupling λ(ω) (right),
+// sharing the frequency axis, as in an EPW calculation
+function ephSuper() {
+  const x0 = 30, x1 = 250, y0 = 40, y1 = 340, H = y1 - y0;
+  let g = phonons(x0, x1, y0, y1);
+  const px0 = 270, px1 = 375;
+  const peaks = [[.30, .25, .05], [.52, 1, .05], [.73, .55, .025], [.81, .45, .02], [.9, .35, .02]];
+  const a2F = w => peaks.reduce((s, [c, a, sg]) => s + a * Math.exp(-(((w - c) / sg) ** 2) / 2), 0);
+  const curve = poly(t => [px0 + 85 * a2F(t), y1 - t * H], 0, .98, .005);
+  g += `<path class="acc" d="${curve}L${px0} ${f(y1 - .98 * H)}L${px0} ${y1}Z" fill="currentColor" fill-opacity=".12" stroke="none"/>`;
+  g += `<path class="acc" d="${curve}" fill="none" stroke="currentColor" stroke-width="2.2"/>`;
+  let acc = 0, lam = '';
+  for (let t = 0.005; t <= .98; t += .005) { acc += a2F(t) / Math.max(t, .05) * .005; lam += (lam ? 'L' : 'M') + f(px0 + acc * 30) + ' ' + f(y1 - t * H); }
+  g += `<path d="${lam}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="5 4"/>`;
+  g += `<path d="M${px0} ${y0}V${y1}H${px1}" fill="none" stroke="currentColor" stroke-width="1" opacity=".7"/>`;
+  g += labelG(14) + `<text x="${(px0 + px1) / 2}" y="${y1 + 22}">α<tspan font-size="9" dy="-6">2</tspan><tspan dy="6">F, λ</tspan></text></g>`;
+  return g;
+}
+
+// Photoexcitation: a pump photon lifts electrons across the gap; cDFPT constrains the excited electrons and
+// holes with separate quasi-Fermi levels (μe, μh) and gives the phonons of the excited state. Below: the
+// resulting coherent phonon oscillation in time.
+function photoexcitation() {
+  const cx = 200, k = x => ((x - cx) / 135) ** 2;
+  const cb = x => 150 - 85 * k(x), vb = x => 225 + 85 * k(x);
+  let g = `<g fill="none" stroke="currentColor" stroke-width="2"><path d="${poly(x => [x, cb(x)], 65, 335, 3)}"/><path d="${poly(x => [x, vb(x)], 65, 335, 3)}"/></g>`;
+  // quasi-Fermi levels
+  g += `<g stroke="currentColor" stroke-width="1.3" stroke-dasharray="4 4"><path d="M120 132H280"/><path d="M120 243H280"/></g>`;
+  g += labelG(16, true) + `<text x="300" y="137">μ<tspan font-size="11" dy="4">e</tspan></text><text x="300" y="248">μ<tspan font-size="11" dy="4">h</tspan></text></g>`;
+  // excited electrons and holes
+  const xs = [-44, -28, 28, 44];
+  g += `<g class="acc" fill="currentColor">${xs.map(d => `<circle cx="${cx + d}" cy="${f(cb(cx + d) - 7)}" r="5.5"/>`).join('')}</g>`;
+  g += `<g class="acc" fill="var(--surface)" stroke="currentColor" stroke-width="2">${xs.map(d => `<circle cx="${cx + d}" cy="${f(vb(cx + d) + 7)}" r="5.5"/>`).join('')}</g>`;
+  // pump photon: wavy arrow from valence to conduction band
+  g += `<defs><marker id="pharrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--accent)"/></marker></defs>`;
+  g += `<path class="acc" d="${poly(t => [cx + 7 * Math.sin(t / 4.2), 224 - t], 0, 4.2 * 4 * Math.PI, 1)}L${cx} 158" fill="none" stroke="currentColor" stroke-width="2.2" marker-end="url(#pharrow)"/>`;
+  g += `<text class="acc" x="${cx - 46}" y="194" fill="currentColor" font-family="var(--head)" font-style="italic" font-size="17">ħω</text>`;
+  // coherent phonon oscillation after the pump
+  const ty = 345;
+  g += `<path d="M50 ${ty}H360" stroke="currentColor" stroke-width="1" opacity=".7"/>`;
+  g += `<path class="acc" d="${poly(x => [x, ty - 26 * Math.exp(-(x - 70) / 120) * Math.cos((x - 70) / 9)], 70, 360, 1.5)}" fill="none" stroke="currentColor" stroke-width="2"/>`;
+  g += `<path d="M50 ${ty}H70" class="acc" stroke="currentColor" stroke-width="2"/>`;
+  g += labelG(13) + `<text x="372" y="${ty + 4}">t</text><text x="34" y="${ty - 18}" font-family="var(--head)" font-style="italic" font-size="15">Q</text></g>`;
+  return g;
+}
+
+// Dirac cone: linear dispersion E = ±v|k| drawn as a wireframe
+function diracCone(cx, cy, R, h) {
+  let g = '<g fill="none" stroke="currentColor" stroke-width="1.2">';
+  for (let i = 1; i <= 5; i++) {
+    const r = R * i / 5, dy = h * i / 5;
+    g += `<ellipse cx="${cx}" cy="${f(cy - dy)}" rx="${f(r)}" ry="${f(r * .28)}"/><ellipse cx="${cx}" cy="${f(cy + dy)}" rx="${f(r)}" ry="${f(r * .28)}"/>`;
+  }
+  for (let k = 0; k < 12; k++) {
+    const t = k * Math.PI / 6, x = R * Math.cos(t), y = R * .28 * Math.sin(t);
+    g += `<path d="M${f(cx + x)} ${f(cy - h + y)}L${cx} ${cy}L${f(cx + x)} ${f(cy + h + y)}"/>`;
+  }
+  g += '</g>';
+  g += `<ellipse class="acc" cx="${cx}" cy="${cy}" rx="${R * 1.25}" ry="${R * .35}" fill="currentColor" fill-opacity=".07" stroke="currentColor" stroke-width="1.6" stroke-dasharray="5 4"/>`;
+  g += `<g class="acc" fill="none" stroke="currentColor" stroke-width="2.4"><ellipse cx="${cx}" cy="${cy - h}" rx="${R}" ry="${R * .28}"/><path d="M${cx - R} ${cy - h}L${cx} ${cy}L${cx + R} ${cy - h}"/></g>`;
+  g += `<circle class="acc" cx="${cx}" cy="${cy}" r="5" fill="currentColor"/>`;
+  g += labelG(16, true) + `<text x="${cx + R * 1.25 + 16}" y="${cy + 5}">E<tspan font-size="11" dy="4">F</tspan></text></g>`;
+  return g;
+}
+
+// Persistent spin texture: spins rotate only along one momentum direction
+function spinTexture(x0, y0, n, m, d, id = "st") {
+  let g = '';
+  for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) {
+    const cx = x0 + i * d, cy = y0 + j * d, th = i * Math.PI / 4, l = d * .34;
+    const dx = l * Math.cos(th), dy = -l * Math.sin(th);
+    const hi = j === Math.floor(m / 2);
+    g += `<path ${hi ? 'class="acc"' : ''} d="M${f(cx - dx)} ${f(cy - dy)}L${f(cx + dx)} ${f(cy + dy)}" stroke="currentColor" stroke-width="${hi ? 3 : 1.8}" marker-end="url(#${id}${hi ? 'a' : 'b'})"/>`;
+  }
+  return `<defs>
+    <marker id="${id}a" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--accent)"/></marker>
+    <marker id="${id}b" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--illus)"/></marker></defs>` + g +
+    `<g fill="var(--muted)" font-family="var(--label)" font-size="13"><text x="${x0 - 6}" y="${y0 + m * d + 10}">k<tspan font-size="9" dy="3">x</tspan> →</text></g>`;
+}
+
+// Hero illustration
+document.getElementById('art').innerHTML = diracCone(232, 200, 110, 150);
+
+// Research figures
+document.getElementById('fig-dirac').innerHTML = diracCone(185, 200, 110, 150);
+document.getElementById('fig-spin').innerHTML = spinTexture(62, 50, 7, 7, 46, 'fs');
+document.getElementById('fig-eph').innerHTML = ephSuper();
+document.getElementById('fig-neq').innerHTML = photoexcitation();
+
+/* =====================================================================
+   PUBLICATION SETTINGS
+   The publication list above is saved in this file. When someone opens the
+   page, it also asks ORCID for your current list of works and adds any
+   published paper that is not listed yet (details come from Crossref).
+   If ORCID or Crossref cannot be reached, the saved list is shown unchanged.
+   ===================================================================== */
+const PUBLICATIONS = {
+  orcid: '0000-0002-6697-1876',
+  myFamilyName: 'Sattigeri',
+  includePreprints: false,      // true = also list arXiv/SSRN preprints
+  // Extra details for new papers, matched by a distinctive piece of the title:
+  //   equal: true -> adds #,  corresponding: true -> adds *,
+  //   badge: 'text' -> small label,  title: '...' -> replaces the title (e.g. to add <sub>3</sub>)
+  overrides: [
+      {
+          "match": "Origin of charge ordering",
+          "equal": true,
+          "title": "Origin of charge ordering in quasi-one-dimensional ZrTe<sub>3</sub>"
+      },
+      {
+          "match": "Dirac edge states as signature",
+          "corresponding": true
+      },
+      {
+          "match": "Dirac surface states, multiorbital dimerization",
+          "corresponding": true
+      },
+      {
+          "match": "Altermagnetic surface states",
+          "corresponding": true
+      },
+      {
+          "match": "gold iodide monolayer",
+          "badge": "cover"
+      },
+      {
+          "match": "Functionalized tellurene",
+          "badge": "confirmed experimentally"
+      },
+      {
+          "match": "metallic chiral crystals TM3X6",
+          "title": "Persistent spin textures, altermagnetism and charge-to-spin conversion in metallic chiral crystals TM<sub>3</sub>X<sub>6</sub>"
+      }
+  ],
+  hide: [],                     // pieces of titles of papers that should never be listed
+  venueAbbreviations: {
+      "Applied Physics Letters": "Appl. Phys. Lett.",
+      "Journal of Magnetism and Magnetic Materials": "J. Magn. Magn. Mater.",
+      "physica status solidi (RRL) – Rapid Research Letters": "Phys. Status Solidi RRL",
+      "physica status solidi (RRL) - Rapid Research Letters": "Phys. Status Solidi RRL",
+      "Materials Advances": "Mater. Adv.",
+      "AIP Conference Proceedings": "AIP Conf. Proc.",
+      "Sci Rep": "Sci. Rep.",
+      "Scientific Reports": "Sci. Rep.",
+      "Physical Review B": "Phys. Rev. B",
+      "Phys. Rev. B": "Phys. Rev. B",
+      "Journal of Physics: Condensed Matter": "J. Phys.: Condens. Matter",
+      "Front. Comput. Neurosci.": "Front. Comput. Neurosci.",
+      "Physica Rapid Research Ltrs": "Phys. Status Solidi RRL"
+  },
+};
+
+/* ---------- Live publication update (no need to edit below) ---------- */
+(() => {
+  const CACHE_KEY = 'publications-live-v1', CACHE_HOURS = 24, MAX_NEW = 15, MAX_AUTHORS = 6;
+  const PREPRINT_DOIS = ['10.48550/', '10.2139/ssrn', '10.21203/', '10.26434/'];
+  const PREPRINT_VENUES = ['arxiv', 'ssrn', 'research square', 'chemrxiv', 'biorxiv', 'medrxiv'];
+  const NOTICE = /^(author correction|correction to|erratum|corrigendum|publisher correction|retraction)\b/i;
+  const ALLOWED = new Set(['sub', 'sup', 'i', 'em', 'b']);
+  const parser = new DOMParser();
+
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const textOf = html => parser.parseFromString(String(html), 'text/html').body.textContent || '';
+  const norm = html => textOf(html).toLowerCase().replace(/[^a-z0-9]+/g, '');
+  const cleanDoi = d => (d || '').trim().toLowerCase().replace(/^https?:\/\/(dx\.)?doi\.org\//, '');
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+  // Crossref sends formulas as MathML or with line breaks around tags; turn them into tidy <sub>/<sup>
+  function cleanTitle(raw) {
+    raw = String(raw).replace(/<mml:math\b[\s\S]*?<\/mml:math>/g, block => {
+      const leaf = '<mml:m\\w+[^>]*>([^<]*)</mml:m\\w+>';
+      for (const [tag, h] of [['msub', 'sub'], ['msup', 'sup']])
+        block = block.replace(new RegExp(`<mml:${tag}[^>]*>\\s*${leaf}\\s*${leaf}\\s*</mml:${tag}>`, 'g'), `$1<${h}>$2</${h}>`);
+      return block.replace(/<\/?mml:[^>]*>/g, '').replace(/\s+/g, '');
+    });
+    raw = raw.replace(/\s*\n\s*(?=<)/g, '').replace(/(<[^/>][^>]*>)\s*\n\s*/g, '$1')
+             .replace(/(<\/[^>]+>)\s*\n\s*(?=[,.;:)\]/\u2013\u2014-])/g, '$1');
+    return raw.split(/(<[^>]+>)/).map(tok => {
+      const m = tok.match(/^<\s*(\/?)\s*([a-zA-Z:]+)[^>]*>$/);
+      if (m) return ALLOWED.has(m[2].toLowerCase()) ? `<${m[1]}${m[2].toLowerCase()}>` : '';
+      const lead = /^\s/.test(tok) ? ' ' : '', trail = /\s$/.test(tok) ? ' ' : '';
+      return lead + esc(textOf(tok).trim()) + trail;   // keep spaces next to tags
+    }).join('').replace(/\s+/g, ' ').trim();
+  }
+
+  const initials = given => (given || '').split(/[\s.]+/).filter(Boolean)
+    .map(p => p.split('-').filter(Boolean).map(q => q[0] + '.').join('-')).join(' ');
+
+  async function getJSON(url, tries = 3) {
+    for (let i = 0; i < tries; i++) {
+      const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 10000);
+      let r = null;
+      try { r = await fetch(url, { headers: { Accept: 'application/json' }, signal: ctl.signal }); }
+      catch (e) { /* network error or rate limit: try again */ }
+      finally { clearTimeout(timer); }
+      if (r && r.ok) return await r.json();
+      if (r && r.status !== 429 && r.status < 500) throw new Error('HTTP ' + r.status);
+      await sleep(2000 * (i + 1));
+    }
+    throw new Error('no response from ' + url);
+  }
+
+  async function findNewPapers(knownTitles, knownDois) {
+    const S = PUBLICATIONS, hide = (S.hide || []).map(norm).filter(Boolean);
+    const data = await getJSON(`https://pub.orcid.org/v3.0/${S.orcid}/works`);
+    const found = [];
+    for (const group of data.group || []) {
+      const w = group['work-summary'][0];
+      const title = w?.title?.title?.value?.trim();
+      if (!title) continue;
+      const doiId = (w['external-ids']?.['external-id'] || []).find(e => e['external-id-type'] === 'doi');
+      const doi = doiId ? cleanDoi(doiId['external-id-value']) : '';
+      const venue = w['journal-title']?.value || '';
+      const year = w['publication-date']?.year?.value || '';
+      const preprint = w.type === 'preprint' || PREPRINT_DOIS.some(p => doi.startsWith(p)) ||
+                       PREPRINT_VENUES.some(v => venue.trim().toLowerCase().startsWith(v));
+      const key = norm(title);
+      if ((preprint && !S.includePreprints) || NOTICE.test(title) || !year) continue;
+      if (knownTitles.has(key) || (doi && knownDois.has(doi)) || hide.some(h => key.includes(h))) continue;
+      found.push({ title, doi, venue, year, month: +(w['publication-date']?.month?.value || 0) });
+    }
+    const papers = [];
+    let complete = found.length <= MAX_NEW;
+    for (const w of found.slice(0, MAX_NEW)) {
+      const p = { title: cleanTitle(w.title), doi: w.doi, venue: w.venue, year: w.year, month: w.month, authors: [], details: '' };
+      if (!w.doi) continue;            // without a DOI the paper cannot be checked: add it by hand if needed
+      {
+        try {
+          await sleep(300);
+          const m = (await getJSON('https://api.crossref.org/works/' + encodeURIComponent(w.doi))).message;
+          if (m.type === 'posted-content' && !S.includePreprints) continue;
+          if (m.title?.[0]) p.title = cleanTitle(m.title[0]);
+          p.authors = (m.author || []).filter(a => a.family).map(a => `${initials(a.given)} ${a.family}`.trim());
+          p.venue = m['short-container-title']?.[0] || m['container-title']?.[0] || p.venue;
+          const page = m['article-number'] || (m.page || '').split('-')[0];
+          p.details = [m.volume, page].filter(Boolean).join(', ');
+          const issued = m.issued?.['date-parts']?.[0];
+          if (issued?.[0]) { p.year = String(issued[0]); p.month = issued[1] || 0; }
+        } catch (e) { console.warn('Crossref lookup failed for', w.doi, e); complete = false; continue; }
+      }
+      if (NOTICE.test(textOf(p.title)) || knownTitles.has(norm(p.title))) continue;
+      papers.push(p);
+    }
+    return { papers, complete };
+  }
+
+  function renderItem(p) {
+    const S = PUBLICATIONS, key = norm(p.title);
+    for (const o of S.overrides || []) if (o.match && key.includes(norm(o.match))) {
+      for (const [k, v] of Object.entries(o)) if (k !== 'match') p[k] = k === 'title' ? cleanTitle(v) : v;
+    }
+    const abbrev = Object.fromEntries(Object.entries(S.venueAbbreviations || {}).map(([k, v]) => [k.toLowerCase(), v]));
+    const venue = abbrev[(p.venue || '').trim().toLowerCase()] || p.venue;
+    let names = p.authors.length ? p.authors : [`R. M. ${S.myFamilyName}`];
+    let etAl = !p.authors.length;
+    const fam = S.myFamilyName.toLowerCase();
+    const me = names.findIndex(n => n.split(' ').pop().toLowerCase() === fam);
+    let shown = names;
+    if (names.length > MAX_AUTHORS) { shown = names.slice(0, 3); if (me >= 3) shown.push(names[me]); etAl = true; }
+    const marks = (p.equal ? '#' : '') + (p.corresponding ? '*' : '');
+    const authors = shown.map(n => me >= 0 && n === names[me] ? `<b>${esc(n)}${marks}</b>` : esc(n)).join(', ') + (etAl ? ', et al.' : '');
+    const lead = me === 0 || p.equal || p.corresponding;
+    const title = p.doi ? `<a class="title" href="https://doi.org/${esc(p.doi)}">${p.title}</a>` : `<span class="title">${p.title}</span>`;
+    return `<li${lead ? ' data-lead' : ''} data-live>${title}<span class="authors">${authors}</span>` +
+      (venue ? ` · <span class="venue">${esc(venue)}</span>` : '') + (p.details ? ' ' + esc(p.details) : '') +
+      (p.badge ? `<span class="badge">${esc(p.badge)}</span>` : '') + '</li>';
+  }
+
+  function insert(p) {
+    const section = document.querySelector('#publications .wrap');
+    const years = [...section.querySelectorAll('.year')];
+    let heading = years.find(y => y.textContent.trim() === String(p.year));
+    if (!heading) {
+      heading = document.createElement('div'); heading.className = 'year'; heading.textContent = p.year;
+      const ol = document.createElement('ol'); ol.className = 'pubs';
+      const after = years.find(y => /^\d{4}$/.test(y.textContent.trim()) && +y.textContent.trim() < +p.year);
+      if (after) { after.before(heading); heading.after(ol); } else { section.append(heading, ol); }
+    }
+    heading.nextElementSibling.insertAdjacentHTML('afterbegin', renderItem(p));
+  }
+
+  async function run() {
+    const items = [...document.querySelectorAll('#publications ol.pubs li')];
+    const knownTitles = new Set(items.map(li => norm(li.querySelector('.title').innerHTML)));
+    const knownDois = new Set(items.map(li => cleanDoi(li.querySelector('a.title')?.getAttribute('href'))).filter(Boolean));
+    let papers = null;
+    try {
+      const c = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+      if (c && c.orcid === PUBLICATIONS.orcid && Date.now() - c.time < CACHE_HOURS * 3600e3) papers = c.papers;
+    } catch (e) {}
+    if (!papers) {
+      let complete;
+      try { ({ papers, complete } = await findNewPapers(knownTitles, knownDois)); }
+      catch (e) { console.warn('Publication update skipped:', e); return; }
+      // remember the result for a day, but only if every paper could be checked
+      if (complete) try { localStorage.setItem(CACHE_KEY, JSON.stringify({ orcid: PUBLICATIONS.orcid, time: Date.now(), papers })); } catch (e) {}
+    }
+    papers = papers.filter(p => !knownTitles.has(norm(p.title)) && !(p.doi && knownDois.has(p.doi)));
+    papers.sort((a, b) => (a.year - b.year) || (a.month - b.month)).forEach(insert);
+    const count = document.querySelectorAll('#publications ol.pubs li').length;
+    const counter = document.getElementById('pub-count-btn');
+    if (counter) counter.textContent = count;
+    document.querySelector('.filters button[aria-pressed="true"]')?.click();   // re-apply the current filter
+  }
+  run();
+})();
+
+
+</script>
+</body>
+</html>
